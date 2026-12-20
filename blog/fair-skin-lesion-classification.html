@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A skin-lesion classifier that cannot read skin tone · Mohammed Kaif Kalagond</title>
+  <meta name="description" content="Notes on Equitable Dermatology (ICVGIP 2025): gradient-reversal adversarial debiasing combined with an Elastic Representation penalty for fair skin-lesion classification.">
+  <link rel="canonical" href="https://mohammedkaif2004.github.io/blog/fair-skin-lesion-classification.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="A skin-lesion classifier that cannot read skin tone">
+  <meta property="og:description" content="Notes on Equitable Dermatology, our ICVGIP 2025 paper on fair skin-lesion classification.">
+  <meta property="og:image" content="https://mohammedkaif2004.github.io/public/og.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Tabler Icons, MIT licence: https://tabler.io/icons -->
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4"/><path d="M17 8l4 4l-4 4"/><path d="M14 4l-4 16"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap narrow">
+  <header class="site-head">
+    <a class="site-name" href="../">Mohammed Kaif Kalagond</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#research">Research</a>
+      <a href="../#publications">Publications</a>
+      <a href="../#writing" aria-current="true">Writing</a>
+      <a href="../#experience">Experience</a>
+    </nav>
+  </header>
+  <div class="trace" aria-hidden="true">
+    <svg viewBox="0 0 96 24"><path class="flat" d="M0 12H18M26 12H32M46 12H56M70 12H96"/><path d="M18 12q4-5 8 0M32 12l3 2 4-13 4 16 3-5M56 12q7-7 14 0"/></svg>
+  </div>
+
+  <main id="main">
+    <article class="post">
+      <p class="kicker">Notes on our ICVGIP 2025 paper</p>
+      <h1>A skin-lesion classifier that cannot read skin tone</h1>
+      <p class="byline">Joint work with Rajeev Ranjan Dwivedi, Monika Sharma and Amit Sangroya, done during my internship at TCS Research.</p>
+      <p class="acts">
+        <a href="https://dl.acm.org/doi/10.1145/3774521.3774569"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper, open access</a>
+        <a href="https://github.com/Mohammedkaif2004/E-derma2"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
+      </p>
+
+      <p class="lede">Deep models for skin-lesion classification tend to do worse on darker skin. The datasets are part of the reason: in Fitzpatrick17k <a class="ref" href="#r1">[1]</a>, the darkest skin types are the least represented. The other part is what the network does with that imbalance. Skin tone is the easiest thing to read in a clinical photograph, and an encoder that can read it will use it.</p>
+      <p>The goal of this project was a model whose features describe the lesion and say as little as possible about the skin around it, without giving up accuracy to get there.</p>
+
+      <h2>Two pressures on one encoder</h2>
+      <p>The framework puts two constraints on the same feature vector <i class="v">z</i>, and they do different jobs.</p>
+      <p><strong>An adversary that is told what to remove.</strong> A second head tries to predict the Fitzpatrick skin type from <i class="v">z</i>. Between the encoder and that head sits a gradient reversal layer <a class="ref" href="#r2">[2]</a>: it is the identity on the forward pass and multiplies the gradient by −<i class="v">λ</i> on the way back. The skin-tone head therefore learns to do its job as well as it can, while the encoder is pushed in the direction that makes the job harder. If training settles, the features carry little that a classifier could use to recover skin tone.</p>
+      <p><strong>A penalty that is told nothing.</strong> The adversary only removes the attribute it has labels for. Elastic Representation, or ElRep <a class="ref" href="#r3">[3]</a>, regularises the feature matrix of each batch directly, with a nuclear-norm term and a Frobenius-norm term. The nuclear norm is the sum of the singular values, so it favours features that live in a small number of strong directions; this is the "spectral" part of the paper's title. The Frobenius term stops the features collapsing onto too few directions, in the way the L2 term does in an elastic net.</p>
+      <p>Schematically, with <i class="v">Z</i> the batch of features:</p>
+      <p class="eq"><i>L</i> = <i>L</i><sub>lesion</sub> + <i>λ</i> <i>L</i><sub>tone</sub> + <i>γ</i><sub>1</sub> ‖<i>Z</i>‖<sub>∗</sub> + <i>γ</i><sub>2</sub> ‖<i>Z</i>‖<sup>2</sup><sub style="margin-left:-0.45em"><i>F</i></sub></p>
+      <p>where the skin-tone loss reaches the encoder only through the reversed gradient.</p>
+
+      <figure>
+        <div class="scroll">
+        <svg class="dg" viewBox="0 0 740 250" role="img" aria-labelledby="fig-derm">
+          <title id="fig-derm">Architecture: a shared encoder feeds a lesion classifier, a skin-tone head behind a gradient reversal layer, and an ElRep penalty on the features.</title>
+          <defs>
+            <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hi" d="M0 .8 7.6 4 0 7.2z"/></marker>
+            <marker id="aa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ha" d="M0 .8 7.6 4 0 7.2z"/></marker>
+          </defs>
+
+          <rect class="box" x="14" y="98" width="92" height="48" rx="2"/>
+          <text x="60" y="126" text-anchor="middle">Skin image</text>
+          <path class="ln" d="M106 122H130" marker-end="url(#ah)"/>
+
+          <rect class="box" x="134" y="98" width="170" height="48" rx="2"/>
+          <text x="219" y="119" text-anchor="middle">Encoder</text>
+          <text class="s" x="219" y="135" text-anchor="middle">ResNet-18 or EfficientNet-B3</text>
+          <path class="ln" d="M304 122H326" marker-end="url(#ah)"/>
+
+          <rect class="box" x="330" y="98" width="64" height="48" rx="2"/>
+          <text class="m" x="362" y="120" text-anchor="middle">z</text>
+          <text class="s" x="362" y="136" text-anchor="middle">features</text>
+
+          <!-- lesion branch -->
+          <path class="ln" d="M362 98V54H428" marker-end="url(#ah)"/>
+          <rect class="box" x="432" y="30" width="132" height="48" rx="2"/>
+          <text x="498" y="58" text-anchor="middle">Lesion classifier</text>
+          <path class="ln" d="M564 54H590" marker-end="url(#ah)"/>
+          <text class="m" x="597" y="58">L<tspan dy="4" font-size="10">lesion</tspan></text>
+
+          <!-- ElRep -->
+          <path class="ln dash" d="M394 122H428" marker-end="url(#ah)"/>
+          <rect class="key" x="432" y="98" width="232" height="48" rx="2"/>
+          <text x="548" y="119" text-anchor="middle">ElRep penalty</text>
+          <text class="s" x="548" y="135" text-anchor="middle">nuclear + Frobenius norm of the batch</text>
+
+          <!-- adversary -->
+          <path class="ln" d="M362 146V196H408" marker-end="url(#ah)"/>
+          <rect class="key" x="412" y="172" width="122" height="48" rx="2"/>
+          <text x="473" y="193" text-anchor="middle">Gradient reversal</text>
+          <text class="s" x="473" y="209" text-anchor="middle">identity forward</text>
+          <path class="ln" d="M534 196H556" marker-end="url(#ah)"/>
+          <rect class="box" x="560" y="172" width="112" height="48" rx="2"/>
+          <text x="616" y="193" text-anchor="middle">Skin-tone head</text>
+          <text class="s" x="616" y="209" text-anchor="middle">Fitzpatrick I–VI</text>
+          <path class="ln" d="M672 196H692" marker-end="url(#ah)"/>
+          <text class="m" x="698" y="200">L<tspan dy="4" font-size="10">tone</tspan></text>
+
+          <path class="la dash" d="M473 220V242H219V150" marker-end="url(#aa)"/>
+          <text class="s a" x="229" y="234">gradient × (−λ): the encoder unlearns tone</text>
+        </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> One encoder, three sources of training signal. The lesion classifier pulls the features toward the diagnosis, the reversed gradient pushes skin-tone information out of them, and the ElRep penalty shapes their spectrum.</figcaption>
+      </figure>
+
+      <h2>How we tested it</h2>
+      <p>We trained ResNet-18 and EfficientNet-B3 encoders on Fitzpatrick17k and ISIC 2020 <a class="ref" href="#r4">[4]</a>, and compared against plain empirical risk minimisation. Overall accuracy on its own hides the problem, so the number we watched was worst-group accuracy: the accuracy on the group where the model does worst. Ablations switch each of the two components off in turn.</p>
+      <p>The combined model improves both overall and worst-group accuracy over the baseline, and it converges quickly and stably, which is not a given for adversarial training. The tables are in the paper.</p>
+      <p>We also looked at the model directly. The t-SNE and Grad-CAM analyses in the paper show embeddings that are organised around the lesion across all skin types, and attention that sits on the lesion instead of the skin around it.</p>
+
+      <h2>What I took from it</h2>
+      <p>The adversary and the penalty are not redundant. The adversary needs skin-tone labels for the training images, and it only protects against the attribute it was given. The spectral penalty needs no attribute labels, but it cannot know which directions are the harmful ones. Used together, each covers something the other misses.</p>
+      <p>The method inherits the limits of its labels. In Fitzpatrick17k the skin types are annotations made from the photographs, six bins laid over a continuum, and a model that is fair with respect to those bins is fair only to that extent. A follow-up with the same co-authors, which approaches the problem spatially, is under review.</p>
+
+      <h2>Cite</h2>
+      <p class="cite-text">Rajeev Ranjan Dwivedi, Mohammedkaif Rafiq Kalagond, Monika Sharma and Amit Sangroya. Equitable Dermatology: Adversarial and Spectral Techniques for Fair Skin Lesion Classification. <em>Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP)</em>, 2025. ACM.</p>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bib-derm"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bib-derm">@inproceedings{dwivedi2025equitable,
+  title     = {Equitable Dermatology: Adversarial and Spectral Techniques
+               for Fair Skin Lesion Classification},
+  author    = {Dwivedi, Rajeev Ranjan and Kalagond, Mohammedkaif Rafiq and
+               Sharma, Monika and Sangroya, Amit},
+  booktitle = {Proceedings of the Indian Conference on Computer Vision,
+               Graphics and Image Processing (ICVGIP)},
+  year      = {2025},
+  publisher = {ACM},
+  doi       = {10.1145/3774521.3774569}
+}</pre>
+      </div>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li id="r1">M. Groh et al. <cite>Evaluating Deep Neural Networks Trained on Clinical Images in Dermatology with the Fitzpatrick 17k Dataset.</cite> CVPR Workshops 2021.</li>
+        <li id="r2">Y. Ganin and V. Lempitsky. <cite>Unsupervised Domain Adaptation by Backpropagation.</cite> ICML 2015.</li>
+        <li id="r3">T. Wen et al. <cite>Elastic Representation: Mitigating Spurious Correlations for Group Robustness.</cite> AISTATS 2025.</li>
+        <li id="r4">V. Rotemberg et al. <cite>A Patient-Centric Dataset of Images and Metadata for Identifying Melanomas Using Clinical Context.</cite> Scientific Data, 2021.</li>
+      </ol>
+
+      <nav class="post-nav" aria-label="More writing">
+        <a href="../#writing"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All writing</a>
+        <a href="alignment-gated-suppression.html">Next: decaying the weights a classifier leans on hardest<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <span>© 2026 Mohammed Kaif Kalagond</span>
+    <span><a href="mailto:mohammedkaif23@iiserb.ac.in">mohammedkaif23@iiserb.ac.in</a></span>
+  </footer>
+</div>
+<script src="../script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can a little noise point at a model's shortcuts? · Mohammed Kaif Kalagond</title>
+  <meta name="description" content="Notes on NCSP: a post-hoc audit that masks the noise-sensitive weights of a frozen classifier's head, and what remained of the idea after matched controls.">
+  <link rel="canonical" href="https://mohammedkaif2004.github.io/blog/noise-sensitivity-shortcuts.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Can a little noise point at a model's shortcuts?">
+  <meta property="og:description" content="A post-hoc audit of a frozen classifier, and what was left of it after we ran the controls.">
+  <meta property="og:image" content="https://mohammedkaif2004.github.io/public/og.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Tabler Icons, MIT licence: https://tabler.io/icons -->
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap narrow">
+  <header class="site-head">
+    <a class="site-name" href="../">Mohammed Kaif Kalagond</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#research">Research</a>
+      <a href="../#publications">Publications</a>
+      <a href="../#writing" aria-current="true">Writing</a>
+      <a href="../#experience">Experience</a>
+    </nav>
+  </header>
+  <div class="trace" aria-hidden="true">
+    <svg viewBox="0 0 96 24"><path class="flat" d="M0 12H18M26 12H32M46 12H56M70 12H96"/><path d="M18 12q4-5 8 0M32 12l3 2 4-13 4 16 3-5M56 12q7-7 14 0"/></svg>
+  </div>
+
+  <main id="main">
+    <article class="post">
+      <p class="kicker">Notes on a 2026 preprint</p>
+      <h1>Can a little noise point at a model's shortcuts?</h1>
+      <p class="byline">Joint work with Rajeev Ranjan Dwivedi and Vinod K. Kurmi.</p>
+      <p class="acts"><a href="https://arxiv.org/abs/2612.29343"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>arXiv:2612.29343</a></p>
+
+      <p class="lede">The title of the paper is a question because the answer is "sometimes". The method looks very good in the main table. The matched controls, the ones a sceptical reader would ask for, take away a large part of that story. The paper reports both, and I think it is better for it.</p>
+
+      <h2>The setting</h2>
+      <p>You have a trained classifier. You are not going to retrain the backbone, and you have no annotation of the nuisance attribute, whether that is background, texture or colour. Is there anything at the interface between the frozen features and the linear head that tells you which features the model should not be trusting?</p>
+      <p>Our guess was that shortcut features are brittle. Add mild Gaussian noise to the input, far too little to change the label, and see which coordinates of the pooled representation move the most. Those are the candidates.</p>
+
+      <h2>The pipeline</h2>
+      <p>We call it NCSP, for noise-based class-conditional sensitivity pruning. It has three steps and never touches the backbone.</p>
+      <ol class="steps">
+        <li>For each class <i class="v">c</i> and each feature coordinate <i class="v">j</i>, average the absolute change under noise over a sample of images of that class: <i class="v">d<sub>c,j</sub></i> = mean |<i class="v">φ<sub>j</sub></i>(<i class="v">x</i> + <i class="v">ε</i>) − <i class="v">φ<sub>j</sub></i>(<i class="v">x</i>)|.</li>
+        <li>In each row of the head, set the weights on the top <i class="v">τ</i> fraction of coordinates by sensitivity to zero. We fix <i class="v">τ</i> = 0.25.</li>
+        <li>Refit the remaining head weights on clean labelled data. With the backbone frozen this is a constrained logistic regression, so it is convex.</li>
+      </ol>
+
+      <figure>
+        <div class="scroll">
+        <svg class="dg" viewBox="0 0 720 196" role="img" aria-labelledby="fig-ncsp">
+          <title id="fig-ncsp">NCSP in three steps: measure per-class noise sensitivity of each feature, mask the most sensitive weights in each row of the head, refit the rest.</title>
+          <defs>
+            <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hi" d="M0 .8 7.6 4 0 7.2z"/></marker>
+          </defs>
+
+          <text class="lab" x="14" y="22"><tspan class="a">1</tspan>  MEASURE</text>
+          <text class="lab" x="290" y="22"><tspan class="a">2</tspan>  MASK, ROW BY ROW</text>
+          <text class="lab" x="520" y="22"><tspan class="a">3</tspan>  REFIT</text>
+
+          <!-- step 1 -->
+          <rect class="box" x="14" y="46" width="64" height="30" rx="2"/>
+          <text class="m" x="46" y="66" text-anchor="middle">x</text>
+          <rect class="box" x="14" y="92" width="64" height="30" rx="2"/>
+          <text class="m" x="46" y="112" text-anchor="middle">x + ε</text>
+          <path class="ln" d="M78 61H104M78 107H104" marker-end="url(#ah)"/>
+          <rect class="box" x="108" y="40" width="104" height="88" rx="2"/>
+          <text x="160" y="80" text-anchor="middle">Frozen</text>
+          <text x="160" y="97" text-anchor="middle">backbone <tspan class="m">φ</tspan></text>
+          <path class="ln" d="M212 84H284" marker-end="url(#ah)"/>
+          <text class="m" x="14" y="158">d<tspan dy="4" font-size="10">c,j</tspan><tspan dy="-4"> = mean | φ</tspan><tspan dy="4" font-size="10">j</tspan><tspan dy="-4">(x + ε) − φ</tspan><tspan dy="4" font-size="10">j</tspan><tspan dy="-4">(x) |</tspan></text>
+          <text class="s" x="14" y="178">over images of class c</text>
+
+          <!-- step 2: head W, one row per class -->
+          <g transform="translate(290 54)">
+            <g class="cell">
+              <rect x="0" y="0" width="180" height="60"/>
+              <path d="M0 15H180M0 30H180M0 45H180M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60M90 0V60M105 0V60M120 0V60M135 0V60M150 0V60M165 0V60" fill="none"/>
+            </g>
+            <g class="cut">
+              <rect x="15" y="0" width="15" height="15"/><rect x="60" y="0" width="15" height="15"/><rect x="135" y="0" width="15" height="15"/>
+              <rect x="30" y="15" width="15" height="15"/><rect x="60" y="15" width="15" height="15"/><rect x="150" y="15" width="15" height="15"/>
+              <rect x="0" y="30" width="15" height="15"/><rect x="105" y="30" width="15" height="15"/><rect x="135" y="30" width="15" height="15"/>
+              <rect x="60" y="45" width="15" height="15"/><rect x="90" y="45" width="15" height="15"/><rect x="165" y="45" width="15" height="15"/>
+            </g>
+          </g>
+          <text class="s" x="290" y="136">head <tspan class="m" font-size="13">W</tspan>: one row per class</text>
+          <text class="s" x="290" y="158">most sensitive 25% of each row</text>
+          <text class="s" x="290" y="174">set to zero</text>
+          <path class="ln" d="M470 84H516" marker-end="url(#ah)"/>
+
+          <!-- step 3 -->
+          <rect class="key" x="520" y="54" width="186" height="60" rx="2"/>
+          <text x="613" y="80" text-anchor="middle">Refit unmasked weights</text>
+          <text class="s" x="613" y="97" text-anchor="middle">clean labelled data, convex</text>
+          <text class="s" x="520" y="136">backbone stays frozen</text>
+          <text class="s" x="520" y="158">target labels only,</text>
+          <text class="s" x="520" y="174">no group labels anywhere</text>
+        </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> NCSP. The mask differs from row to row because a coordinate can be brittle for one class and useful for another.</figcaption>
+      </figure>
+
+      <p>The class-conditional part is not decoration. On BAR, where each action comes with its own typical scene, per-class masks reach 89.6% while a single global mask reaches between 85.2% and 86.7% depending on the noise type.</p>
+
+      <h2>The main table</h2>
+      <p>With a ResNet-18 and one fixed setting across the natural-image benchmarks, the full pipeline takes BAR <a class="ref" href="#r3">[3]</a> from 60.5% to 89.6%, Waterbirds <a class="ref" href="#r2">[2]</a> worst-group accuracy from 63.7% to 79.4%, and MetaShift <a class="ref" href="#r4">[4]</a> worst-group accuracy from 69.6% to 86.1%. On a colour-biased MNIST where 99% of the training digits follow the shortcut, ERM scores 25.5% on unbiased test data and NCSP scores 91.9%.</p>
+      <p>If the paper had stopped there it would have read as a clean win for a method that costs a few forward passes and one logistic regression.</p>
+
+      <h2>The controls</h2>
+      <p>The pipeline has two parts, a mask and a refit, and the main table cannot say which one is doing the work. So we separated them, with the same data, pruning ratio, optimiser and refit budget in every row.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th></th><th>BAR</th><th>Waterbirds<br>average</th><th>Waterbirds<br>worst group</th><th>MetaShift<br>average</th><th>MetaShift<br>worst group</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ERM</td><td>60.51</td><td>90.10</td><td>63.74</td><td>83.30</td><td>69.60</td></tr>
+            <tr><td>Sensitivity mask, no refit</td><td>68.99</td><td>91.83</td><td>40.49</td><td>88.21</td><td>68.16</td></tr>
+            <tr><td>Head refit only</td><td>91.93</td><td class="best">98.30</td><td>74.60</td><td>91.45</td><td class="best">86.98</td></tr>
+            <tr><td>Random mask + refit</td><td>90.71</td><td>97.58</td><td class="best">81.72</td><td>91.89</td><td>86.78</td></tr>
+            <tr><td>|W| × sensitivity mask + refit</td><td class="best">92.08</td><td>97.39</td><td>78.42</td><td>91.91</td><td>86.22</td></tr>
+            <tr class="ours"><td>NCSP</td><td>89.64</td><td>97.11</td><td>79.43</td><td class="best">92.49</td><td>86.05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-note">Accuracy (%). Best value in each column in colour.</p>
+      <p>Three things stand out. Refitting the head on clean data, with no mask at all, already recovers most of the gain, which agrees with what is known about last-layer retraining <a class="ref" href="#r1">[1]</a>. A random mask of the same size beats ours on four of the five columns, Waterbirds worst-group accuracy included. And the mask without a refit makes the Waterbirds worst group much worse than doing nothing.</p>
+      <p>What survives is narrower. Against refit-only, the sensitivity mask adds 4.8 points of worst-group accuracy on Waterbirds and about one point of average accuracy on MetaShift. It loses on the other columns. On a 20-class stress test there is no advantage from sensitivity ranking at all. On CelebA the method fails outright: overall accuracy is 94.9%, and the blond-male group sits at 52.2%.</p>
+
+      <h2>So when does it work?</h2>
+      <p>The score measures brittleness. Reading brittleness as "shortcut" needs three more things to be true of the particular model in front of you. The nuisance has to be carried by coordinates the linear head can reach. Those coordinates have to be roughly axis-aligned, because rotating the feature basis leaves the classifier unchanged but changes what the mask removes. And they have to be more noise-sensitive than the stable, semantic alternatives. A shortcut that is stable under noise is invisible to this test, and one that is entangled deep in the backbone, which is our reading of CelebA, cannot be fixed at the head.</p>
+      <p>Inside those conditions the theory is tidy: with sub-exponential tails, the empirical top-<i class="v">k</i> mask nearly minimises the sensitivity mass that is kept, the refit is convex with a controlled norm, and the drift of the predictions under noise is bounded. Outside them, the paper's recommendation is that the safe output of the audit may be the original model.</p>
+      <p>I would describe NCSP now as a cheap check to run on a frozen model, together with two sanity tests from the paper, reverse pruning and a nuisance probe. It is not a replacement for retraining the head, and it guarantees nothing about the worst group.</p>
+
+      <h2>Cite</h2>
+      <p class="cite-text">Rajeev Ranjan Dwivedi, Mohammedkaif Mohammedrafiq Kalagond and Vinod K. Kurmi. When Does Noise Sensitivity Reveal Head-Accessible Shortcuts? <em>arXiv:2612.29343</em>, 2026.</p>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bib-ncsp"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bib-ncsp">@article{dwivedi2026noise,
+  title   = {When Does Noise Sensitivity Reveal Head-Accessible Shortcuts?},
+  author  = {Dwivedi, Rajeev Ranjan and Kalagond, Mohammedkaif Mohammedrafiq and
+             Kurmi, Vinod K.},
+  journal = {arXiv preprint arXiv:2612.29343},
+  year    = {2026}
+}</pre>
+      </div>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li id="r1">P. Kirichenko, P. Izmailov and A. G. Wilson. <cite>Last Layer Re-Training is Sufficient for Robustness to Spurious Correlations.</cite> ICLR 2023.</li>
+        <li id="r2">S. Sagawa, P. W. Koh, T. B. Hashimoto and P. Liang. <cite>Distributionally Robust Neural Networks for Group Shifts.</cite> ICLR 2020. Source of Waterbirds.</li>
+        <li id="r3">J. Nam et al. <cite>Learning from Failure: De-biasing Classifier from Biased Classifier.</cite> NeurIPS 2020. Source of BAR.</li>
+        <li id="r4">W. Liang and J. Zou. <cite>MetaShift: A Dataset of Datasets for Evaluating Contextual Distribution Shifts and Training Conflicts.</cite> ICLR 2022.</li>
+      </ol>
+
+      <nav class="post-nav" aria-label="More writing">
+        <a href="../#writing"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All writing</a>
+        <a href="fair-skin-lesion-classification.html">Next: a skin-lesion classifier that cannot read skin tone<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <span>© 2026 Mohammed Kaif Kalagond</span>
+    <span><a href="mailto:mohammedkaif23@iiserb.ac.in">mohammedkaif23@iiserb.ac.in</a></span>
+  </footer>
+</div>
+<script src="../script.js" defer></script>
+</body>
+</html>

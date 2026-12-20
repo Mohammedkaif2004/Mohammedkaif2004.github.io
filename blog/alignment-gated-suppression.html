@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decaying the weights a classifier leans on hardest · Mohammed Kaif Kalagond</title>
+  <meta name="description" content="Notes on Alignment-Gated Suppression (ICLR 2026): a training-time regulariser that shrinks the classifier connections carrying a shortcut, without group labels.">
+  <link rel="canonical" href="https://mohammedkaif2004.github.io/blog/alignment-gated-suppression.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Decaying the weights a classifier leans on hardest">
+  <meta property="og:description" content="Notes on Alignment-Gated Suppression, our ICLR 2026 paper on robustness to spurious correlations.">
+  <meta property="og:image" content="https://mohammedkaif2004.github.io/public/og.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Tabler Icons, MIT licence: https://tabler.io/icons -->
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap narrow">
+  <header class="site-head">
+    <a class="site-name" href="../">Mohammed Kaif Kalagond</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#research">Research</a>
+      <a href="../#publications">Publications</a>
+      <a href="../#writing" aria-current="true">Writing</a>
+      <a href="../#experience">Experience</a>
+    </nav>
+  </header>
+  <div class="trace" aria-hidden="true">
+    <svg viewBox="0 0 96 24"><path class="flat" d="M0 12H18M26 12H32M46 12H56M70 12H96"/><path d="M18 12q4-5 8 0M32 12l3 2 4-13 4 16 3-5M56 12q7-7 14 0"/></svg>
+  </div>
+
+  <main id="main">
+    <article class="post">
+      <p class="kicker">Notes on our ICLR 2026 paper</p>
+      <h1>Decaying the weights a classifier leans on hardest</h1>
+      <p class="byline">Joint work with Rajeev Ranjan Dwivedi, Niramay M. Patel and Vinod K. Kurmi. Rajeev and I contributed equally.</p>
+      <p class="acts"><a href="https://openreview.net/forum?id=L2L1hi0FGj"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper on OpenReview</a></p>
+
+      <p class="lede">Fine-tune a ResNet-50 on Waterbirds and it gets 94% of the test images right. On the hardest group, birds photographed against the wrong background, it gets 64%. The model has learned that water means waterbird, and nothing in the average accuracy tells you so.</p>
+      <p>Most fixes for this work from outside the network. They reweight the examples the model gets wrong, train a second model on the first one's mistakes, or assume every image comes with a group label and optimise the worst group directly <a class="ref" href="#r1">[1]</a><a class="ref" href="#r2">[2]</a>. We wanted to know how far one can get from the inside, by acting on the weights that carry the shortcut, using class labels only. The result is Alignment-Gated Suppression (AGS). It adds a few lines to an ordinary training loop.</p>
+
+      <h2>Scoring each connection</h2>
+      <p>Write <i class="v">φ</i>(<i class="v">x</i>) for the penultimate features and <i class="v">W</i> for the linear head. For an example with label <i class="v">y</i>, feature <i class="v">j</i> adds <i class="v">W<sub>jy</sub> φ<sub>j</sub></i>(<i class="v">x</i>) to the correct logit. We weight that by the model's confidence in the right class and flip the sign:</p>
+      <p class="eq"><i>e<sub>jy</sub></i>(<i>x</i>) = − <i>p<sub>y</sub></i>(<i>x</i>) · <i>W<sub>jy</sub></i> · <i>φ<sub>j</sub></i>(<i>x</i>)</p>
+      <p>A very negative score means the connection pushes hard toward the correct class on an example the model is already sure about. Strong and confident together is what a shortcut tends to look like from inside the head: the majority examples tend to be the ones a model solves early and with certainty.</p>
+      <p>Single batches are noisy, so the scores are averaged per class within a batch and then smoothed over training with an exponential moving average, <i class="v">Ẽ</i> ← (1 − <i class="v">β</i>) <i class="v">Ē</i> + <i class="v">β</i> <i class="v">Ẽ</i>, with <i class="v">β</i> = 0.75. That is one buffer of size <i class="v">D</i> × <i class="v">C</i>.</p>
+
+      <h2>Gate, then decay</h2>
+      <p>After five warm-up epochs, each class gets its own threshold: the <i class="v">q</i>-th percentile of its smoothed scores across features, with <i class="v">q</i> = 20 by default. Connections below the threshold are flagged, <i class="v">s<sub>jk</sub></i> = 1, and the head is updated before the gradient step:</p>
+      <p class="eq"><i>W<sub>jk</sub></i> ← (1 − <i>α s<sub>jk</sub></i>) (1 − 0.05 <i>α</i>) <i>W<sub>jk</sub></i></p>
+      <p>Flagged connections shrink by a factor (1 − <i class="v">α</i>) every step; we use <i class="v">α</i> = 0.05. Everything else gets a much milder decay that only keeps the scale from drifting. The scores, the average and the gate are all stop-gradient statistics, so the loss is still plain cross-entropy.</p>
+
+      <figure>
+        <div class="scroll">
+        <svg class="dg" viewBox="0 0 720 250" role="img" aria-labelledby="fig-ags">
+          <title id="fig-ags">Alignment-Gated Suppression: forward-pass statistics from the features, head and softmax feed a per-class moving average and a percentile gate, which decays the flagged head weights.</title>
+          <defs>
+            <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hi" d="M0 .8 7.6 4 0 7.2z"/></marker>
+            <marker id="aa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ha" d="M0 .8 7.6 4 0 7.2z"/></marker>
+          </defs>
+
+          <!-- forward pass -->
+          <rect class="box" x="30" y="44" width="120" height="48" rx="2"/>
+          <text x="90" y="65" text-anchor="middle">Backbone</text>
+          <text class="s" x="90" y="81" text-anchor="middle">ResNet-50</text>
+          <path class="ln" d="M150 68H186" marker-end="url(#ah)"/>
+
+          <rect class="box" x="190" y="44" width="110" height="48" rx="2"/>
+          <text class="m" x="245" y="66" text-anchor="middle">φ(x)</text>
+          <text class="s" x="245" y="82" text-anchor="middle">D features</text>
+          <path class="ln" d="M300 68H346" marker-end="url(#ah)"/>
+
+          <rect class="key" x="350" y="44" width="120" height="48" rx="2"/>
+          <text x="410" y="65" text-anchor="middle">Linear head <tspan class="m">W</tspan></text>
+          <text class="s" x="410" y="81" text-anchor="middle">D × C weights</text>
+          <path class="ln" d="M470 68H506" marker-end="url(#ah)"/>
+
+          <rect class="box" x="510" y="44" width="100" height="48" rx="2"/>
+          <text x="560" y="65" text-anchor="middle">Softmax</text>
+          <text class="m" x="560" y="82" text-anchor="middle">p(x)</text>
+          <path class="ln" d="M610 68H642" marker-end="url(#ah)"/>
+          <text x="650" y="72">CE loss</text>
+
+          <!-- statistics, no gradient -->
+          <path class="ln dash" d="M245 92V128M410 92V128M560 92V128M245 128H580V176" marker-end="url(#ah)"/>
+          <text class="s" x="254" y="146">forward-pass statistics, no gradient</text>
+
+          <rect class="box" x="470" y="180" width="220" height="56" rx="2"/>
+          <text x="580" y="202" text-anchor="middle">Alignment score</text>
+          <text class="m" x="580" y="223" text-anchor="middle">e<tspan dy="4" font-size="10">jy</tspan><tspan dy="-4"> = − p</tspan><tspan dy="4" font-size="10">y</tspan><tspan dy="-4"> · W</tspan><tspan dy="4" font-size="10">jy</tspan><tspan dy="-4"> · φ</tspan><tspan dy="4" font-size="10">j</tspan></text>
+          <path class="ln" d="M470 208H436" marker-end="url(#ah)"/>
+
+          <rect class="box" x="276" y="180" width="156" height="56" rx="2"/>
+          <text x="354" y="204" text-anchor="middle">Moving average</text>
+          <text class="s" x="354" y="221" text-anchor="middle">per class, β = 0.75</text>
+          <path class="ln" d="M276 208H240" marker-end="url(#ah)"/>
+
+          <rect class="key" x="60" y="180" width="176" height="56" rx="2"/>
+          <text x="148" y="204" text-anchor="middle">Percentile gate</text>
+          <text class="s" x="148" y="221" text-anchor="middle">flag lowest 20% per class</text>
+
+          <!-- decay loop -->
+          <path class="la" d="M60 208H14V12H410V40" marker-end="url(#aa)"/>
+          <text class="a" x="26" y="31">flagged weights shrink by (1 − α) at every step</text>
+        </svg>
+        </div>
+        <figcaption><b>Figure 1.</b> AGS inside one training step. The dashed path reads statistics off the forward pass. The coloured loop is the only intervention: a multiplicative decay on the head weights that the gate has flagged.</figcaption>
+      </figure>
+
+      <p>Two details matter more than they look. The gate uses a percentile, not a fixed threshold, so it depends only on the order of the scores. Rescale the features by <i class="v">a</i> and the head by 1/<i class="v">a</i> and nothing changes, and exactly <i class="v">q</i>% of each class's connections are flagged no matter how large the scores are. And the moving average gives the gate some inertia, so a connection is not flagged because of a single unlucky batch.</p>
+      <p>Read as a loss, this is a quadratic penalty that is switched on only for the flagged connections. In other words, weight decay that is told where to act.</p>
+
+      <h2>What it buys</h2>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th></th><th>BAR <a class="ref" href="#r4">[4]</a></th><th>CelebA<br>unbiased</th><th>CelebA<br>conflicting</th><th>Waterbirds<br>average</th><th>Waterbirds<br>worst group</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ERM</td><td>60.51</td><td>70.25</td><td>52.52</td><td>94.10</td><td>63.74</td></tr>
+            <tr><td>JTT <a class="ref" href="#r2">[2]</a></td><td>68.53</td><td>86.40</td><td>77.80</td><td>93.70</td><td class="best">84.98</td></tr>
+            <tr><td>EvA-E <a class="ref" href="#r3">[3]</a></td><td>73.70</td><td>90.51</td><td>88.74</td><td>96.95</td><td>81.31</td></tr>
+            <tr class="ours"><td>AGS</td><td class="best">76.09</td><td class="best">95.63</td><td class="best">93.95</td><td class="best">97.44</td><td>80.93</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-note">Test accuracy (%), ResNet-50 initialised from ImageNet, mean over at least three seeds. The paper has the full table with standard deviations and five more baselines.</p>
+      <p>On CelebA the bias-conflicting error drops from 11.3% for the strongest baseline to 6.1%. On a COCO split with gender and object-context bias, average accuracy goes from 69.5 to 84.3, and the gap between unbiased and conflicting images for the sports objects closes from 6.2 points to 0.7. Training takes less than 5% longer than plain fine-tuning.</p>
+      <p>We also checked that the gain is not just the gate. Dropping the confidence term lowers Waterbirds worst-group accuracy from 79.4 to 73.9 in the ablation setting; dropping the moving average gives 75.2; and swapping our weight-space score for an activation-only one, with the rest of the loop untouched, gives 70.1.</p>
+
+      <h2>Where it falls short</h2>
+      <p>AGS does not win Waterbirds worst-group accuracy. JTT is about four points ahead there, and we say so in the paper. Part of the reason is that the scores are estimated per batch: when the minority group is rare, small batches make the tail estimate noisy, and the gate can flag the wrong connections.</p>
+      <p>The method also assumes that the most confident, most aligned connections are mostly the spurious ones. When robust features dominate the confident predictions, they can fall into the gated tail and get shrunk too. And we only gate the final layer. A shortcut that forms earlier in the network is out of its reach. The <a href="mask-guided-pooling.html">mask-guided pooling</a> work moves the intervention one stage back, to where the feature map is pooled.</p>
+
+      <h2>Cite</h2>
+      <p class="cite-text">Rajeev Ranjan Dwivedi, Mohammedkaif Kalagond, Niramay M. Patel and Vinod K. Kurmi. Regulating Internal Alignment Flows for Robust Learning Under Spurious Correlations. <em>International Conference on Learning Representations (ICLR)</em>, 2026.</p>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bib-ags"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bib-ags">@inproceedings{dwivedi2026regulating,
+  title     = {Regulating Internal Alignment Flows for Robust Learning
+               Under Spurious Correlations},
+  author    = {Dwivedi, Rajeev Ranjan and Kalagond, Mohammedkaif and
+               Patel, Niramay M. and Kurmi, Vinod K.},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=L2L1hi0FGj}
+}</pre>
+      </div>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li id="r1">S. Sagawa, P. W. Koh, T. B. Hashimoto and P. Liang. <cite>Distributionally Robust Neural Networks for Group Shifts.</cite> ICLR 2020.</li>
+        <li id="r2">E. Z. Liu et al. <cite>Just Train Twice: Improving Group Robustness without Training Group Information.</cite> ICML 2021.</li>
+        <li id="r3">Q. He, K. Xu and A. Yao. <cite>EvA: Erasing Spurious Correlations with Activations.</cite> ICLR 2025.</li>
+        <li id="r4">J. Nam et al. <cite>Learning from Failure: De-biasing Classifier from Biased Classifier.</cite> NeurIPS 2020. Source of the BAR benchmark.</li>
+      </ol>
+
+      <nav class="post-nav" aria-label="More writing">
+        <a href="../#writing"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All writing</a>
+        <a href="mask-guided-pooling.html">Next: telling the pooling layer where the object is<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <span>© 2026 Mohammed Kaif Kalagond</span>
+    <span><a href="mailto:mohammedkaif23@iiserb.ac.in">mohammedkaif23@iiserb.ac.in</a></span>
+  </footer>
+</div>
+<script src="../script.js" defer></script>
+</body>
+</html>
