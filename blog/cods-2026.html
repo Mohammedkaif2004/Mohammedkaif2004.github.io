@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Four days at CODS 2026, and an argument for building small · Mohammed Kaif Kalagond</title>
+  <meta name="description" content="Notes from CODS 2026 in Gandhinagar: our Flood-JEPA poster at the Young Researchers' Symposium, three sessions about small models and small data, and a keynote on what research is for.">
+  <link rel="canonical" href="https://mohammedkaif2004.github.io/blog/cods-2026.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Four days at CODS 2026, and an argument for building small">
+  <meta property="og:description" content="Our Flood-JEPA poster, three sessions about small models and small data, and a keynote on what research is for.">
+  <meta property="og:image" content="https://mohammedkaif2004.github.io/public/og.png">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Tabler Icons, MIT licence: https://tabler.io/icons -->
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"/><path d="M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6"/><path d="M17 18h2"/><path d="M20 15h-3v6"/><path d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap narrow">
+  <header class="site-head">
+    <a class="site-name" href="../">Mohammed Kaif Kalagond</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#research">Research</a>
+      <a href="../#publications">Publications</a>
+      <a href="../#writing" aria-current="true">Writing</a>
+      <a href="../#experience">Experience</a>
+    </nav>
+  </header>
+  <div class="trace" aria-hidden="true">
+    <svg viewBox="0 0 96 24"><path class="flat" d="M0 12H18M26 12H32M46 12H56M70 12H96"/><path d="M18 12q4-5 8 0M32 12l3 2 4-13 4 16 3-5M56 12q7-7 14 0"/></svg>
+  </div>
+
+  <main id="main">
+    <article class="post">
+      <p class="kicker">Conference notes, December 2026</p>
+      <h1>Four days at CODS 2026, and an argument for building small</h1>
+      <p class="byline">Dhirubhai Ambani University, Gandhinagar, 13 to 16 December 2026. I attended on a CODS student travel grant.</p>
+      <p class="acts">
+        <a href="https://ikdd.acm.org/cods-2026/conference-program.php"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Conference programme</a>
+        <a href="../public/Flood-JEPA_CODS2026.pdf"><svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg>Our paper</a>
+      </p>
+
+      <p class="lede">I went to CODS with a poster about an encoder that has 5.83 million parameters. Over the next four days I heard the case for small made three more times, about language models, about national-scale foundation models and about data itself, by people with far more evidence than a four-page paper can hold. These are my notes on what I presented and what I am taking back.</p>
+
+      <h2>The conference</h2>
+      <p>CODS is the ACM India conference on data science and the management of data, organised by ACM IKDD. This year it had a tutorial day, five keynotes, a main track, an AI for Biology track, a startup track and a morning of early-career talks. The Young Researchers' Symposium, where students present short papers, shared the first evening's poster session with the Rising Star awardees.</p>
+      <p>The keynotes were all in one lecture theatre with nothing scheduled against them, so everyone hears the same five talks whatever their field. Three of them are in these notes.</p>
+
+      <h2>Our poster</h2>
+      <p>Flood-JEPA is joint work with Vaibhav Verma and Rajal Lunkad, and the three of us presented it together. It was one of fourteen papers at the symposium.</p>
+      <p>The question behind it is narrow. V-JEPA 2.1 <a class="ref" href="#r1">[1]</a> learns dense visual features by predicting the representation of hidden patches, without reconstructing pixels, and it supervises the visible patches too. Can that recipe learn something useful for flood mapping directly from unlabelled satellite imagery, with a very small vision transformer?</p>
+      <p>We changed one thing at the input: the patch embedding reads ten Sentinel-2 bands where the original reads three colour channels. The rest follows the recipe. A context encoder sees only the visible patches of a masked tile. A target encoder, an exponential moving average of the first, sees the whole tile. A small predictor regresses the target's features at four depths of the network, at masked and visible positions, under an L1 loss. Pretraining uses the 21,364 training tiles of WorldFloods V2 <a class="ref" href="#r2">[2]</a> and none of their labels.</p>
+
+      <figure>
+        <div class="scroll"><img src="../assets/flood-jepa-arch.png" width="1600" height="739" alt="Flood-JEPA architecture. Top: a ten-band Sentinel-2 tile is split into a masked view for the context encoder and a full view for the EMA target encoder; a predictor regresses target features at masked and visible tokens. Bottom: the frozen target encoder feeds a trained SegUPerNet decoder that outputs a land and water mask." loading="lazy"></div>
+        <figcaption><b>Figure 1.</b> Flood-JEPA, from the paper. (a) Pretraining on images only. (b) For segmentation the context encoder and predictor are thrown away, and the frozen target encoder feeds a decoder trained with labels.</figcaption>
+      </figure>
+
+      <p>To test the representation we freeze the encoder and train only a SegUPerNet decoder on top, the same decoder for every frozen model in the comparison.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Encoder</th><th>Parameters (M)</th><th>Training</th><th>mIoU</th><th>Water IoU</th><th>Water F1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OlmoEarth-B <a class="ref" href="#r3">[3]</a></td><td>~114</td><td>frozen</td><td class="best">86.90</td><td class="best">82.03</td><td class="best">90.13</td></tr>
+            <tr><td>U-Net</td><td>9.41</td><td>supervised</td><td>86.76</td><td>81.76</td><td>89.97</td></tr>
+            <tr class="ours"><td>Flood-JEPA ViT-T/16</td><td class="best">5.83</td><td>frozen</td><td>86.48</td><td>81.38</td><td>89.74</td></tr>
+            <tr><td>DOFA ViT-B</td><td>111.31</td><td>frozen</td><td>86.11</td><td>80.86</td><td>89.41</td></tr>
+            <tr><td>CROMA-L, optical</td><td>303.03</td><td>frozen</td><td>86.03</td><td>80.74</td><td>89.34</td></tr>
+            <tr><td>TerraMind-L</td><td>~305.66</td><td>frozen</td><td>85.95</td><td>80.62</td><td>89.27</td></tr>
+            <tr><td>Random ViT-B/16</td><td>87.17</td><td>supervised</td><td>85.72</td><td>80.40</td><td>89.13</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-note">WorldFloods V2, 841 held-out test tiles (%). Seven of the ten systems in the paper's table. Best value in each column in colour.</p>
+      <p>Our encoder is second among the frozen pretrained ones, 0.42 points of mIoU behind a model about 19.5 times its size and ahead of three that are between 19 and 52 times larger.</p>
+      <p>The table also shows why I am careful with that sentence. A U-Net trained from scratch with labels sits above us, and a randomly initialised ViT-B trained end to end is within a point. This benchmark is tight at the top. What we can claim is that a small latent-predictive encoder gives a competitive frozen representation here. We cannot yet claim it travels. All numbers are aggregates over the test set, and we have not held out a region or a flood event. Our patch embedding also fuses the ten bands before the transformer sees them, so the model knows nothing about wavelength. A poster makes you say the limitation in the same breath as the result, where a paper lets you leave it for the last page.</p>
+      <p>The other symposium posters covered a wide range: cricket calls recorded in the field, circadian phase from single-cell RNA sequencing, privacy accounting for each generated token, whether vision-language models understand sign language. The Best Poster award went to Yash Amit Kulkarni and Vineeth N Balasubramanian for work on recovering the teaching structure of a university course from its slides.</p>
+
+      <h2>Three sessions on small</h2>
+      <p><b>Small language models.</b> Mayank Singh's tutorial on the first morning started from first principles: why generating a token is limited by memory bandwidth, why the KV cache and the vocabulary dominate memory, and how the reading of scaling laws moved from "go big" to deliberately over-training small models. It then went through the toolkit of distillation, pruning, quantisation and low-rank adaptation. The part I valued most came last, a plain list of what small models do well (scoped, verifiable, retrieval-grounded tasks) and what they do not (long-tail recall, long-horizon reasoning, breadth across languages). Our paper has a results table and no such list. It should have one.</p>
+      <p><b>The scaling loop.</b> Ganesh Ramakrishnan's keynote drew on BharatGen, which has built foundation models for the 22 scheduled Indian languages at four different scales under real resource limits. His point, as I understood it, was that each scale taught the team something that changed how they built the next, so choosing between small and large is not really a choice. I had been treating scale as a separate experiment. The future-work section of our paper has a paragraph called "data and model scaling", as if the tiny model were finished and the large one a different project. After this talk I think of the tiny model as the instrument. It is cheap enough to run the experiments that tell you whether a larger one is worth training.</p>
+      <p><b>Coresets.</b> Anirban Dasgupta's keynote on the last morning made the same argument about data. A coreset is a small summary of a dataset, cheap to compute, on which a large optimisation problem can be solved approximately with a fraction of the resources and with guarantees on the error. He covered recent results on tensor factorisation, on fair machine learning and on privacy. One of the posters in our own session, by Sohel Aman Khan, Suman Roy and Supratim Shit, used coreset selection to choose in-context examples. My earlier work was on worst-group accuracy, so coresets for fair learning are what I want to read next. There is also a question for Flood-JEPA in this: we pretrained on every training tile, and I do not know how few of them carry most of the signal.</p>
+
+      <h2>The afternoon tutorials</h2>
+      <p>Two tutorials ran in parallel after lunch on the first day and I divided the afternoon between them.</p>
+      <p>Sundeep Prabhakar Chepuri spoke on representation learning for temporal graphs, with state space models for graphs that change in continuous time. I do not work on graphs. But my current work is on ECG and PPG, which are long, continuously sampled signals, and the section on memory was the relevant one for me: how a state space model keeps a compressed history of its input, and how the size of that memory limits what the model can express.</p>
+      <p>R. Venkatesh Babu's tutorial on reasoning in vision-language models went from explicit chain-of-thought to latent visual reasoning, where the intermediate computation stays in a continuous representation and is never written out as text. A JEPA makes the same bet: predict in representation space and not in the space of observations. The tutorial was frank about how such models fail, with hallucination, weak grounding and a gap between apparent and actual problem solving. My thesis is on why latent predictions drift when they are rolled out over many steps, so that list was useful to have.</p>
+
+      <h2>The talk I keep returning to</h2>
+      <p>Manohar Swaminathan's keynote, "From Papers to Impact", was not about a method. He argued that research had been sliding for years from expanding knowledge towards placing papers in ranked venues, that researchers are complicit because their rewards are tied to publication counts, and that generative AI has now made the slide impossible to ignore, since a paper that would have passed a top conference a few years ago is no longer hard to produce. His proposals were to define and measure impact first, to document the research journey through its artifacts, to have senior researchers endorse curated collections of work, and to give AI tools an open role in the process.</p>
+      <p>I am an undergraduate with a list of papers. Our poster was for a four-page, non-archival paper whose last section is an LLM usage disclosure. So I was listening from inside the thing he described. I do not know whether endorsed collections would work at scale. His first proposal needs nobody's permission, though: say why the work matters and how you would measure that. For Flood-JEPA the answer is that a 5.83-million-parameter encoder matters if it still maps water correctly for a flood in a region it has never seen. That is the experiment we have not run.</p>
+
+      <h2>What I am taking back</h2>
+      <ol class="steps">
+        <li>Run the held-out-region and held-out-event evaluation before adding anything else to the paper.</li>
+        <li>Write down what the small encoder cannot do, as a list, next to the results table.</li>
+        <li>Use the small model to decide what a larger one should be, and stop treating the two as separate projects.</li>
+        <li>Read the coreset literature on fair learning, and the state space work on memory, with physiological signals in mind.</li>
+      </ol>
+      <p>My thanks to the CODS 2026 travel grant committee and the sponsors who fund it, to the symposium chairs Rajesh Sharma, Sravanti Addepalli and Subhajit Datta, and to Vaibhav and Rajal.</p>
+
+      <h2>Cite the paper</h2>
+      <p class="cite-text">Vaibhav Verma, Mohammedkaif Mohammedrafiq Kalagond and Rajal Lunkad. Flood-JEPA: Dense Joint-Embedding Prediction for Multispectral Flood Mapping. <em>Young Researchers' Symposium, CODS 2026</em>, Gandhinagar, December 2026. Non-archival.</p>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bib-flood"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+<pre id="bib-flood">@inproceedings{verma2026floodjepa,
+  title     = {Flood-JEPA: Dense Joint-Embedding Prediction for
+               Multispectral Flood Mapping},
+  author    = {Verma, Vaibhav and Kalagond, Mohammedkaif Mohammedrafiq and
+               Lunkad, Rajal},
+  booktitle = {Young Researchers' Symposium, ACM India Joint International
+               Conference on Data Science and Management of Data (CODS)},
+  address   = {Gandhinagar, India},
+  year      = {2026},
+  note      = {Non-archival extended abstract}
+}</pre>
+      </div>
+
+      <h2>References</h2>
+      <ol class="refs">
+        <li id="r1">L. Mur-Labadia, M. Muckley, A. Bar, M. Assran, K. Sinha, M. Rabbat, Y. LeCun, N. Ballas and A. Bardes. <cite>V-JEPA 2.1: Unlocking Dense Features in Video Self-Supervised Learning.</cite> arXiv:2603.14482, 2026.</li>
+        <li id="r2">E. Portalés-Julià, G. Mateo-García, C. Purcell and L. Gómez-Chova. <cite>Global flood extent segmentation in optical satellite images.</cite> Scientific Reports 13, 20316, 2023. Source of WorldFloods V2.</li>
+        <li id="r3">H. Herzog et al. <cite>OlmoEarth: Stable Latent Image Modeling for Multimodal Earth Observation.</cite> CVPR 2026.</li>
+        <li id="r4">CODS 2026 programme, keynote and tutorial abstracts. <a href="https://ikdd.acm.org/cods-2026/">ikdd.acm.org/cods-2026</a>. I checked my descriptions of the talks against these abstracts; any error that remains is mine.</li>
+      </ol>
+
+      <nav class="post-nav" aria-label="More writing">
+        <a href="../#writing"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>All writing</a>
+        <a href="noise-sensitivity-shortcuts.html">Next: can a little noise point at a model's shortcuts?<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="site-foot">
+    <span>© 2026 Mohammed Kaif Kalagond</span>
+    <span><a href="mailto:mohammedkaif23@iiserb.ac.in">mohammedkaif23@iiserb.ac.in</a></span>
+  </footer>
+</div>
+<script src="../script.js" defer></script>
+</body>
+</html>

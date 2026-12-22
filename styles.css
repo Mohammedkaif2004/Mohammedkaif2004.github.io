@@ -254,7 +254,7 @@ figure img { display: block; width: 100%; height: auto; border-radius: 3px; }
 figcaption { margin-top: 9px; font: 400 0.84rem/1.5 var(--sans); color: var(--soft); }
 figcaption b { color: var(--ink); font-weight: 600; }
 .scroll { overflow-x: auto; }
-.scroll svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.scroll svg, .scroll img { display: block; width: 100%; min-width: 620px; height: auto; }
 
 /* diagrams */
 .dg text { font-family: var(--sans); font-size: 13px; fill: var(--ink); }
