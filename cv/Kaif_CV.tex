@@ -1,0 +1,359 @@
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[top=0.45in,bottom=0.5in,left=0.62in,right=0.62in,footskip=0.28in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Mohammed Kaif Kalagond -- Research CV},
+  pdfauthor={Mohammed Kaif Kalagond}
+}
+
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\setlength{\emergencystretch}{2em}
+\hyphenpenalty=1000
+\raggedright
+\raggedbottom
+
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+
+\setlist[itemize]{
+  leftmargin=1.35em,
+  topsep=2pt,
+  itemsep=1pt,
+  parsep=0pt
+}
+
+\setlist[enumerate]{
+  leftmargin=1.8em,
+  topsep=3pt,
+  itemsep=3pt,
+  parsep=0pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Mohammed Kaif Kalagond}
+\fancyfoot[R]{\footnotesize\thepage}
+
+% Titles wrap in the left column; dates have a consistent right edge.
+\newcommand{\cventry}[3]{%
+  \par\addvspace{3pt}%
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+    \textbf{#1} & #2
+  \end{tabularx}\par\nopagebreak
+  {\itshape #3}\par\nopagebreak
+}
+
+\begin{document}
+\fontsize{10}{11.4}\selectfont
+
+% ============================================================
+% HEADER
+% ============================================================
+
+\begin{center}
+  {\LARGE\bfseries Mohammedkaif Mohammedrafiq Kalagond}\\[4pt]
+  Department of Data Science and Engineering\\
+  Indian Institute of Science Education and Research Bhopal\\[4pt]
+
+  \href{mailto:mohammedkaif23@iiserb.ac.in}{mohammedkaif23@iiserb.ac.in}
+  \enspace\textbar\enspace
+  \href{https://mohammedkaif2004.github.io/}{Website}
+  \enspace\textbar\enspace
+  \href{https://github.com/Mohammedkaif2004}{GitHub}
+  \enspace\textbar\enspace
+  \href{https://www.linkedin.com/in/mohammedkaifkalagond/}{LinkedIn}
+\end{center}
+
+% ============================================================
+% EDUCATION
+% ============================================================
+
+\section*{Education}
+
+\cventry
+{B.S. in Data Science}
+{Aug. 2023--Present}
+{Indian Institute of Science Education and Research Bhopal}
+Department of Data Science and Engineering; CGPA: \textbf{9.18/10}.
+
+\cventry
+{Pre-University (Physics, Chemistry, Mathematics and Biology)}
+{2020--2022}
+{K. H. Patil Pre-University College, Hirekerur}
+Percentage: 90\%.
+
+% ============================================================
+% RESEARCH INTERESTS
+% ============================================================
+
+% \section*{Research Interests}
+
+% Robust representation learning; spurious correlations and fairness;
+% latent dynamics; selective control of learned information.
+
+% ============================================================
+% PUBLICATIONS AND MANUSCRIPTS
+% ============================================================
+
+\section*{Publications \& Manuscripts}
+
+\begin{enumerate}[label={[\arabic*]}]
+
+  % ----------------------------------------------------------
+  % Published / Peer-Reviewed
+  % ----------------------------------------------------------
+
+  \item
+  Rajeev Ranjan Dwivedi\textsuperscript{*},
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond\textsuperscript{*}},
+  Niramay M. Patel, and Vinod K. Kurmi.
+  ``Regulating Internal Alignment Flows for Robust Learning Under Spurious Correlations.''
+  \textit{International Conference on Learning Representations (ICLR)}, 2026.
+  \textbf{Published}.
+  \href{https://proceedings.iclr.cc/paper_files/paper/2026/hash/05f7fb7bc9a3cc4608f1c6f2cdc79eae-Abstract-Conference.html}{[Paper]}
+
+  \item
+  Rajeev Ranjan Dwivedi,
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond},
+  Monika Sharma, and Amit Sangroya.
+  ``Equitable Dermatology: Adversarial and Spectral Techniques for Fair Skin Lesion Classification.''
+  \textit{Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP)}, 2025.
+  \textbf{Published}.
+  \href{https://doi.org/10.1145/3774521.3774569}{[Paper]}
+
+  % ----------------------------------------------------------
+  % Preprints
+  % ----------------------------------------------------------
+
+  \item
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond},
+  Niramay M. Patel, Rajeev Ranjan Dwivedi, Akshay Agarwal, and Vinod K. Kurmi.
+  ``Mask-Guided Weighted Pooling: Neutralizing Background Shortcuts via External Vision Priors.''
+  \textit{arXiv preprint} arXiv:2612.14837, 2026.
+  \href{https://arxiv.org/abs/2612.14837}{[Paper]}
+  \href{https://github.com/Mohammedkaif2004/Mask_guided_attention}{[Code]}
+
+  \item
+  Rajeev Ranjan Dwivedi,
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond},
+  and Vinod K. Kurmi.
+  ``When Does Noise Sensitivity Reveal Head-Accessible Shortcuts?''
+  \textit{arXiv preprint} arXiv:2612.29343, 2026.
+  \href{https://arxiv.org/abs/2612.29343}{[Paper]}
+
+  % ----------------------------------------------------------
+  % Submitted / manuscripts
+  % ----------------------------------------------------------
+
+  \item
+  Radhika Khatri, Adinath Dukre, Anastasia Godneva,
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond}, Kabir Suhel, Eran Segal, and Imran Razzak.
+  ``Chronological-age prediction, long-term stability and prospective host relevance are separable properties of gut microbiome ageing measures.''
+  \textbf{Under Review}, 2026.
+
+  \item
+  Rajeev Ranjan Dwivedi,
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond},
+  Monika Sharma, and Amit Sangroya.
+  ``Spatial Disentanglement as Fairness: Two-Stream Attention Pooling for Group-Robust Skin Lesion Classification.''
+  \textbf{Submitted to} \textit{Journal of Imaging Informatics in Medicine}, 2026.
+
+  \item
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond},
+  Adinath Madhavrao Dukre, and Imran Razzak.
+  ``Robust Adaptation of Endoscopic Video Foundation Models Under Distribution Shifts.''
+  \textbf{Submitted to} \textit{CVPR}, 2027.
+
+  \item
+  \textbf{Mohammedkaif Mohammedrafiq Kalagond}
+  and Paras Chopra.
+  ``Mask-Guided Attention for Debiasing Neural Networks.''
+  \textbf{Manuscript}, 2026.
+
+\end{enumerate}
+
+{\small\textsuperscript{*}Equal contribution.}
+
+% ============================================================
+% RESEARCH EXPERIENCE
+% ============================================================
+
+\section*{Research Experience}
+
+\cventry
+{Visiting Scholar}
+{Jan. 2027--Present}
+{Mohamed bin Zayed University of Artificial Intelligence (MBZUAI), Abu Dhabi}
+\begin{itemize}
+  \item Representation learning for biological and physiological signals, mainly ECG and PPG.
+\end{itemize}
+
+\cventry
+{Research Intern}
+{Oct. 2026--Jan. 2027}
+{MBZUAI, Remote}
+\begin{itemize}
+  \item Began the same line of work on self-supervised representations of physiological signals remotely, ahead of the visit.
+\end{itemize}
+
+\cventry
+{B.S. Thesis Student}
+{2026--Present}
+{VisDom Lab, IISER Bhopal}
+\begin{itemize}
+  \item Investigating manifold-based latent representations for world models, focusing on representation drift and error accumulation during recursive prediction.
+  \item Studying how latent geometry and dynamics affect the stability of long-horizon predictions.
+\end{itemize}
+
+\cventry
+{Research Intern}
+{May 2026--Aug 2026}
+{Lossfunk}
+\begin{itemize}
+  \item Investigated bias localisation in vision models through mathematical and empirical analysis of layers and representation subspaces.
+  \item Developed a regulariser to mitigate multiple attribute biases while preserving predictive performance.
+\end{itemize}
+
+\cventry
+{Deep Learning Intern}
+{May 2025--April 2026}
+{VisDom Lab, IISER Bhopal; Supervisor: Dr Vinod K. Kurmi}
+\begin{itemize}
+  \item Researched internal representations of vision and language models, including robustness under distribution shift and multi-step reasoning.
+  \item Designed and evaluated methods addressing biased representations, failure patterns, fairness and reliability.
+\end{itemize}
+
+\cventry
+{Research Intern}
+{Jul.--Aug. 2025}
+{TCS Research, Remote, India}
+\begin{itemize}
+  \item Contributed to computer-vision model development and empirical validation; co-authored the ICVGIP 2025 dermatology paper.
+  \item Developed and evaluated adversarial debiasing and representation regularisation for skin-lesion classification across skin-tone groups.
+\end{itemize}
+
+% ============================================================
+% SELECTED RESEARCH PROJECTS
+% ============================================================
+
+
+\section*{Selected Research Projects}
+
+\cventry
+{Flood-JEPA: Dense Joint-Embedding Prediction for Multispectral Flood Mapping}
+{2026}
+{Poster, Young Researchers' Symposium (YRS), ACM IKDD CODS 2026. \href{https://mohammedkaif2004.github.io/public/Flood-JEPA_CODS2026.pdf}{\upshape[Paper]}}
+\begin{itemize}
+  \item Adapted the V-JEPA 2.1 dense self-supervised recipe to ten-band Sentinel-2 multispectral imagery.
+  \item Used a ViT-Tiny/16 encoder (5.83M parameters), an EMA target encoder and a 2.26M-parameter predictor.
+  \item Achieved 86.48\% mIoU on 841 WorldFloods V2 test tiles, second among frozen pretrained encoders.
+\end{itemize}
+
+\cventry
+{Equitable Dermatology}
+{2025}
+{Fair skin-lesion classification; ICVGIP 2025}
+\begin{itemize}
+  \item Combined gradient-reversal adversarial debiasing with Elastic Representation regularisation to reduce skin-tone dependence in visual features.
+  \item Evaluated ResNet-18 and EfficientNet-B3 on Fitzpatrick17k and ISIC 2020, using ablations to examine each component's contribution.
+  \item Analysed embeddings and attention using t-SNE and Grad-CAM to investigate representation quality across skin-tone groups.
+\end{itemize}
+
+\cventry
+{Steering Gender, Age and Race in Text-to-Image Generators}
+{2026}
+{Responsible AI Course Project}
+\begin{itemize}
+  \item Developed a training-free activation steering method using cross-attention interventions to control demographic attributes in Stable Diffusion and aMUSEd.
+  \item Trained ViT-B/16 classifiers on FairFace and evaluated $\sim$10k generated images, achieving target attribute rates up to 100\%.
+\end{itemize}
+
+\cventry
+{Multi-Agent Medical Reasoning with LLaMA}
+{Apr. 2025}
+{Research prototype}
+\begin{itemize}
+  \item Built a pipeline with seven LLaMA models assigned to domain identification, expert analysis and response summarisation.
+\end{itemize}
+
+% ============================================================
+% TECHNICAL SKILLS
+% ============================================================
+
+\section*{Technical Skills}
+
+\textbf{Programming and tools:}
+Python, C, C++, PyTorch, TensorFlow, scikit-learn, NumPy, Git.\par
+
+\textbf{Methods:}
+Representation learning, self-supervised learning, physiological time series (ECG, PPG), CNNs, transformers,
+foundation models, optimisation, generative modelling.\par
+
+\textbf{Research practice:}
+Experimental design, ablation studies, representation analysis,
+adversarial training, fairness evaluation and distribution-shift analysis.
+
+% ============================================================
+% RELEVANT COURSEWORK
+% ============================================================
+
+\section*{Relevant Coursework}
+
+Machine Learning; Artificial Intelligence; Advanced Deep Learning;
+Computer Vision; Natural Language Processing; Optimisation;
+Linear Algebra; Multivariable Calculus; Probability and Statistics.
+
+% ============================================================
+% ACADEMIC SERVICE
+% ============================================================
+
+\section*{Academic Service}
+
+\textbf{Reviewer:}
+International Conference on Learning Representations (ICLR), 2027
+\newline
+British Machine Vision Conference (BMVC), 2026
+\newline
+Indian Conference on Computer Vision, Graphics and Image Processing (ICVGIP), 2026.
+
+% ============================================================
+% AWARDS AND FELLOWSHIPS
+% ============================================================
+
+
+\section*{Awards and Fellowships}
+
+\textbf{SPAR AI Safety Fellowship}, 2026.\\
+Selected for the SPAR fellowship focused on \textbf{AI Safety and Alignment} research and professional development.
+
+\textbf{CODS 2026 Student Travel Grant}, 2026.\\
+Awarded a student travel grant to support participation in CODS 2026.
+
+\textbf{Undergraduate Forum @ IndoML 2026}, 2026.\\
+Selected to participate in the Undergraduate Forum at IndoML 2026 based on the submitted application.
+
+
+% ============================================================
+% WORKSHOPS AND ACTIVITIES
+% ============================================================
+
+\section*{Workshops and Activities}
+
+3D Modeling and Cloud Data Processing Workshop, IISER Bhopal (2024);
+Model Solvay Conference, IISER Bhopal (2025).
+
+\end{document}

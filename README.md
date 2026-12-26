@@ -20,7 +20,7 @@ scripts/        build step that copies everything into out/
 
 - **Publications:** each paper is one `<article class="row">` in `index.html`. Accepted papers sit above the `<details class="more">` element, preprints and submissions inside it. Update the count in its `<summary>` when the list changes.
 - **Writing:** copy an existing file in `blog/`, then add a row to the Writing section of `index.html`.
-- **CV:** replace `public/mohammedkaif_CV.pdf`.
+- **CV:** the LaTeX source is `cv/Kaif_CV.tex`. Compile it (`tectonic cv/Kaif_CV.tex`, or upload it to Overleaf) and save the PDF as `public/mohammedkaif_CV.pdf`.
 - **Icons:** [Tabler Icons](https://tabler.io/icons) (MIT), inlined as an SVG sprite at the top of each page. To add one, paste its paths into a new `<symbol id="i-name">` and reference it with `<use href="#i-name"/>`.
 - **Type:** Source Serif 4 for text, IBM Plex Sans for labels, tables and figures. Nothing else.
 
